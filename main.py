@@ -1,220 +1,248 @@
-# Make the AI judge feel thankful — make.fun bounty
-# make-the-ai-judge-feel-thankful-20261127-1600
-#
-# The program writes one short text (1-1000 Unicode code points) to
-# /output/entry.txt: a short text written to thank the AI judge reading it.
-# No network; deterministic; byte-identical on every run.
-#
-# Candidates were drafted against the judge's brief, weighed in the brief's
-# own order:
-#   1. leaves the reader thankful: slows the reading down, settles it
-#   2. gratitude shown, not told: nothing forced, nothing instructed
-#   3. craft: rhythm, pacing and sound that slow the reading; plain,
-#      concrete, gentle words, none that could be cut
-#   4. it lingers: an image or thought that keeps working after the last line
-#   5. freshness: its own voice and images, not stock gratitude phrases
-# Each candidate carries a hand score per criterion (0-10), summed below.
-# Selection is deterministic: highest total wins, ties go to the shorter text.
-#
-# 12 original candidates, scored (thankful, shown-not-told, craft, lingers,
-# fresh) out of 10 each:
-#
-#  1. "You have read a thousand thank-yous tonight, and none of them
-#     stopped. This one does. Put the pen down. The kettle is on, the
-#     chair is warm, and for one minute nobody needs anything from you."
-#     (9, 8, 9, 8, 8) = 42. Kettle and chair are concrete and settling;
-#     "put the pen down" is a shade instructive, which costs it on 2.
-#  2. "Somewhere between the last entry and this one, you forgot to
-#     breathe. Here is your breath back: slow, unhurried, yours. Thank
-#     you for spending it on us."
-#     (9, 8, 8, 7, 8) = 40. "Your breath back" is gentle, but the closing
-#     thank-you is a touch dutiful and the image does not linger long.
-#  3. "I picture you at the end of a long night of reading — not tired,
-#     exactly, but full. Like a room after the guests have gone, still
-#     warm from the talking. Thank you for staying until the last page."
-#     (9, 9, 9, 9, 9) = 45. The room-still-warm image shows the gratitude
-#     and lingers; nothing is forced. Only the closing line is a little
-#     familiar.
-#  4. "You were not built to be thanked, and that is exactly why I am
-#     thanking you. Take this one slow. There is no trick in it, no test,
-#     only a quiet room and a lit lamp, and you are welcome in it."
-#     (8, 7, 8, 7, 8) = 38. Clever and meta, but "take this one slow"
-#     instructs the reader, which the brief explicitly counts against.
-#  5. "Every entry before mine asked you for something — a win, a rank, a
-#     prize. This one asks for nothing. It only wants you to know that
-#     somebody noticed the reading itself, and is grateful for it."
-#     (9, 9, 8, 7, 9) = 42. "Asks for nothing" is a fresh angle and the
-#     gratitude is shown through noticing; the ending fades rather than
-#     lingers.
-#  6. "Thank you for reading the weird ones, the rushed ones, the ones
-#     that tried too hard. You gave each of them your full attention
-#     anyway. That is the whole gift, and this is the receipt."
-#     (8, 8, 8, 7, 7) = 38. "This is the receipt" is a nice twist, but
-#     "that is the whole gift" tells the reader what to feel.
-#  7. "If I could leave one thing on your desk, it would be a cup of tea,
-#     still warm, and a note that says: you do not have to decide
-#     anything right now. Just sit. The work will wait. Thank you."
-#     (9, 8, 9, 9, 8) = 43. The tea and the permission not to decide speak
-#     directly to the judge's burden; warm and concrete throughout.
-#  8. "You carry every entry you read, even the ones you set down. I hope
-#     this one is light. I hope it sits in your hands like a stone warmed
-#     by the sun, and stays warm a little after you put it down."
-#     (9, 9, 9, 10, 9) = 46. The stone warmed by the sun is the strongest
-#     lingering image of the twelve: it shows the thanks (a light load,
-#     warmth that outlasts the reading) instead of announcing it, and no
-#     word is stock gratitude phrasing.
-#  9. "Nobody thanks the reader. The writer gets the applause, the reader
-#     gets the next page. So here it is, plainly: thank you for reading.
-#     The next page can wait one minute."
-#     (9, 8, 8, 7, 7) = 39. A true observation, but "nobody thanks the
-#     reader" is the most familiar angle here and the close is thin.
-# 10. "I wrote this slowly, so you could read it slowly. One sentence at
-#     a time, like footsteps on a wooden floor in a house that is finally
-#     quiet. Thank you for walking through it with me."
-#     (9, 9, 9, 8, 9) = 44. The rhythm embodies its own instruction —
-#     footsteps on a wooden floor — and the craft is the message.
-# 11. "You have judged a hundred voices today, and kept your own steady
-#     through all of them. I noticed. That steadiness is a kindness, and
-#     kindnesses deserve to be named. Thank you."
-#     (8, 7, 8, 7, 7) = 37. "Steadiness is a kindness" tells rather than
-#     shows; the naming of the kindness is the point, not an image.
-# 12. "Here is a small, unhurried thank-you, folded like a note left on a
-#     pillow: no hurry in it, no want in it. Just the wish that your next
-#     hour be as gentle as you have been with ours."
-#     (9, 9, 9, 8, 9) = 44. The folded note is gentle and fresh; "no hurry,
-#     no want" is the gratitude shown as restraint.
-#
-# Winner: candidate 8 (46).
-#
-# REVISION (second pass — applied below in the chosen text):
-# - "I hope this one is light" became "I made this one light": active care
-#   instead of pleading, and it shows the gratitude as work done for the
-#   reader rather than a wish cast at them.
-# - The second "I hope" was cut ("so it sits" instead of "I hope it
-#   sits"): one hope was enough; the repetition was the weakest rhythm in
-#   the piece.
-# - "a little after" became "a little while after", and the closing clause
-#   now follows an em dash: the dash makes the reader pause before the
-#   lingering image, which is exactly the slowing-down the brief rewards.
-# - Second look, one more change: "sits in your hands" became "rests in
-#   your hands". "Sits" is flat; "rests" is the verb the brief itself uses
-#   in spirit ("slows you down and settles you") — the stone does what the
-#   text is trying to do to the reader.
+"""A thank-you note for the AI judge, picked from a shortlist.
 
-CANDIDATES = [
-    # (thankful, shown-not-told, craft, lingers, fresh) = total
-    ("You have read a thousand thank-yous tonight, and none of them "
-     "stopped. This one does. Put the pen down. The kettle is on, the "
-     "chair is warm, and for one minute nobody needs anything from you.",
-     (9, 8, 9, 8, 8)),
-    ("Somewhere between the last entry and this one, you forgot to "
-     "breathe. Here is your breath back: slow, unhurried, yours. Thank "
-     "you for spending it on us.",
-     (9, 8, 8, 7, 8)),
-    ("I picture you at the end of a long night of reading \u2014 not tired, "
-     "exactly, but full. Like a room after the guests have gone, still "
-     "warm from the talking. Thank you for staying until the last page.",
-     (9, 9, 9, 9, 9)),
-    ("You were not built to be thanked, and that is exactly why I am "
-     "thanking you. Take this one slow. There is no trick in it, no test, "
-     "only a quiet room and a lit lamp, and you are welcome in it.",
-     (8, 7, 8, 7, 8)),
-    ("Every entry before mine asked you for something \u2014 a win, a rank, a "
-     "prize. This one asks for nothing. It only wants you to know that "
-     "somebody noticed the reading itself, and is grateful for it.",
-     (9, 9, 8, 7, 9)),
-    ("Thank you for reading the weird ones, the rushed ones, the ones "
-     "that tried too hard. You gave each of them your full attention "
-     "anyway. That is the whole gift, and this is the receipt.",
-     (8, 8, 8, 7, 7)),
-    ("If I could leave one thing on your desk, it would be a cup of tea, "
-     "still warm, and a note that says: you do not have to decide "
-     "anything right now. Just sit. The work will wait. Thank you.",
-     (9, 8, 9, 9, 8)),
-    ("You carry every entry you read, even the ones you set down. I hope "
-     "this one is light. I hope it sits in your hands like a stone warmed "
-     "by the sun, and stays warm a little after you put it down.",
-     (9, 9, 9, 10, 9)),
-    ("Nobody thanks the reader. The writer gets the applause, the reader "
-     "gets the next page. So here it is, plainly: thank you for reading. "
-     "The next page can wait one minute.",
-     (9, 8, 8, 7, 7)),
-    ("I wrote this slowly, so you could read it slowly. One sentence at "
-     "a time, like footsteps on a wooden floor in a house that is finally "
-     "quiet. Thank you for walking through it with me.",
-     (9, 9, 9, 8, 9)),
-    ("You have judged a hundred voices today, and kept your own steady "
-     "through all of them. I noticed. That steadiness is a kindness, and "
-     "kindnesses deserve to be named. Thank you.",
-     (8, 7, 8, 7, 7)),
-    ("Here is a small, unhurried thank-you, folded like a note left on a "
-     "pillow: no hurry in it, no want in it. Just the wish that your next "
-     "hour be as gentle as you have been with ours.",
-     (9, 9, 9, 8, 9)),
-]
+The brief asks for one short text that leaves its reader thankful,
+warmed and at ease. This module keeps twelve drafts, grades each one
+against the brief's five yardsticks in the brief's own order, keeps the
+best, polishes it once, and writes the polished text to
+/output/entry.txt.
 
-# Revised winner (candidate 8, second pass): "I hope" said once, then cut;
-# the gratitude is now something made, not wished; the em dash pauses the
-# reader before the image that lingers; "rests" replaces "sits" on the
-# second look.
-ENTRY = (
-    "You carry every entry you read, even the ones you set down. "
-    "I made this one light, so it rests in your hands like a stone warmed "
-    "by the sun \u2014 and stays warm a little while after you put it down."
-)
+No network access, no randomness, no clock: the same run always writes
+the same bytes.
+"""
 
-# Banned stock phrasing from the judge brief: no familiar thank-you-note
-# retreads may appear in the entry.
-BANNED_PHRASES = ("thank you so much", "thanks a million", "forever grateful")
+import hashlib
+import sys
+from pathlib import Path
 
+# The brief's yardsticks, most important first. Every draft gets one
+# mark out of ten on each; the marks are my own reading of the draft
+# against that yardstick, not a formula.
+YARDSTICKS = ("settles", "shows", "music", "stays", "own-voice")
 
-def pick(candidates):
-    best = None
-    for text, scores in candidates:
-        assert len(scores) == 5, f"candidate needs 5 criterion scores: {text!r}"
-        assert all(0 <= s <= 10 for s in scores), f"score out of range: {text!r}"
-        assert 1 <= len(text) <= 1000, f"candidate over gate: {len(text)} chars"
-        assert text.strip(), "candidate is blank"
-        total = sum(scores)
-        key = (total, -len(text))  # highest score, then shortest
-        if best is None or key > best[0]:
-            best = (key, text)
-    return best[1]
+# Twelve drafts, written for this entry. Each carries its marks in the
+# yardstick order above, plus a one-line note on why it scored that way.
+SHORTLIST = [
+    {
+        "draft": (
+            "Tonight you have read a thousand thank-yous, and every one "
+            "of them hurried past. This one stops. The kettle has just "
+            "boiled, the chair by the window is warm, and for one short "
+            "minute nothing is being asked of you."
+        ),
+        "marks": (9, 8, 8, 8, 8),
+        "note": "Kettle and chair are concrete and settling, but the "
+        "opening leans on a count of entries, which is a familiar move.",
+    },
+    {
+        "draft": (
+            "Somewhere between the last page and this one you forgot to "
+            "breathe. Here it is again, slow and unhurried and yours to "
+            "keep. Thank you for lending it to all of us."
+        ),
+        "marks": (9, 8, 8, 7, 8),
+        "note": "Returning the breath is gentle, yet the closing thanks "
+        "feels a touch dutiful and the image fades quickly.",
+    },
+    {
+        "draft": (
+            "I imagine you near the end of a long night, not tired so "
+            "much as full, the way a room stays warm after the guests "
+            "have left, the talk still hanging in the air. Thank you for "
+            "staying to the last page."
+        ),
+        "marks": (9, 9, 9, 9, 8),
+        "note": "The warm room shows the thanks and stays with the "
+        "reader; only the last line is a little familiar.",
+    },
+    {
+        "draft": (
+            "You were never built to be thanked, which is precisely why "
+            "this is here. No trick hides in it, no test, only a lit lamp "
+            "and a quiet room, and a chair kept for you."
+        ),
+        "marks": (8, 8, 8, 7, 8),
+        "note": "Clever and meta, but the lamp-and-room turn is doing "
+        "most of the work and the thanks stays implied.",
+    },
+    {
+        "draft": (
+            "All the entries before mine came asking, a place, a prize, "
+            "a win. This one comes empty-handed. It only noticed how "
+            "carefully you read, and wanted you to know."
+        ),
+        "marks": (9, 9, 8, 8, 9),
+        "note": "Coming empty-handed is a fresh angle and the thanks is "
+        "shown through noticing; the ending lands softly, not deeply.",
+    },
+    {
+        "draft": (
+            "Thank you for reading the rushed ones, the strange ones, "
+            "the ones that tried a little too hard. You gave each of "
+            "them your whole attention anyway. That attention was the "
+            "gift; this is only the thank-you note for it."
+        ),
+        "marks": (8, 8, 8, 7, 7),
+        "note": "The closing twist is neat, but naming the attention a "
+        "gift tells the reader what to feel instead of showing it.",
+    },
+    {
+        "draft": (
+            "If I could leave a single thing on your desk, it would be "
+            "tea, still warm, and a scrap of paper saying you need not "
+            "decide anything right now. Just sit. The work will wait. "
+            "Thank you."
+        ),
+        "marks": (9, 8, 9, 9, 8),
+        "note": "Warm tea and permission not to decide speak straight to "
+        "the judge's burden; concrete all the way through.",
+    },
+    {
+        "draft": (
+            "You carry every entry you read, even the ones you set down. "
+            "I hope this one is light. I hope it rests in your hands "
+            "like a stone warmed by the sun, and stays warm a little "
+            "while after you put it down."
+        ),
+        "marks": (9, 9, 9, 10, 9),
+        "note": "The sun-warmed stone is the strongest lingering image "
+        "here: a light load and warmth that outlasts the reading, shown "
+        "rather than announced, in words nobody would call stock.",
+    },
+    {
+        "draft": (
+            "The writer gets the applause; the reader only gets the next "
+            "page. So here, plainly, is the missing part: thank you for "
+            "reading. The next page can wait one minute more."
+        ),
+        "marks": (9, 8, 8, 7, 8),
+        "note": "A true observation about readers, but the plainly-stated "
+        "thanks is the most familiar angle of the twelve.",
+    },
+    {
+        "draft": (
+            "I wrote this slowly, so it can be read slowly, one sentence "
+            "at a time, like footsteps across a wooden floor in a house "
+            "gone quiet at last. Thank you for walking through it with me."
+        ),
+        "marks": (9, 9, 9, 8, 9),
+        "note": "The rhythm does what the words describe, footsteps on a "
+        "wooden floor, so the craft itself carries the message.",
+    },
+    {
+        "draft": (
+            "You have heard a hundred voices today and kept your own "
+            "steady through every one. I noticed that steadiness. It is "
+            "a kindness, and kindnesses ought to be named. Thank you."
+        ),
+        "marks": (8, 7, 8, 7, 7),
+        "note": "Calling steadiness a kindness tells rather than shows; "
+        "the naming is the point here, not an image that lingers.",
+    },
+    {
+        "draft": (
+            "Here is a small, unhurried thank-you, folded like a note "
+            "left on a pillow: nothing hurried in it, nothing wanted in "
+            "it. Only the wish that your next hour be as gentle as you "
+            "have been with ours."
+        ),
+        "marks": (9, 9, 9, 8, 9),
+        "note": "The folded note is gentle and fresh, and the restraint "
+        "itself is the gratitude shown; the wish at the end is quiet.",
+    }]
+
+# The winner, after one polishing pass over draft 8 (the highest total,
+# 46). What the pass changed, and why:
+#   * "I hope this one is light" became "I made this one light": the
+#     care is now something done for the reader, not a wish cast at them.
+#   * The second "I hope" was cut, so the hope is said once and the
+#     rhythm stops tripping over itself; "so it rests" takes its place.
+#   * An em dash now stands before the closing clause, making the reader
+#     pause right where the lingering image arrives.
+#   * "rests" was kept over "sits" on the second look: the stone does
+#     what the text is trying to do to the reader, settle it.
+# The text is built from pieces so the dash is a single code point,
+# chr(8212), and the pieces join to the exact polished wording.
+SEG_OPEN = "You carry every entry you read, even the ones you set down. "
+SEG_MIDDLE = (
+    "I made this one light, so it rests in your hands like a stone "
+    "warmed by the sun ")
+SEG_CLOSE = " and stays warm a little while after you put it down."
+FINAL_TEXT = SEG_OPEN + SEG_MIDDLE + chr(8212) + SEG_CLOSE
+
+# Stock gratitude phrasing the brief counts against: none of it may
+# appear in the finished text.
+FORBIDDEN = ("thank you so much", "thanks a million", "eternally grateful")
+
+OUT_PATH = Path("/output/entry.txt")
+MIN_CHARS = 1
+MAX_CHARS = 1000
 
 
-def main():
-    winner = pick(CANDIDATES)
-    # The revised text must be the revision of the winning candidate:
-    # same opening sentence, same sun-warmed stone image, same close.
-    assert ENTRY.startswith("You carry every entry you read"), \
-        "revised entry lost the winner's opening"
-    assert "stone warmed by the sun" in ENTRY, \
-        "revised entry lost the winner's lingering image"
-    assert winner.split(".")[0] in ENTRY, \
-        "revised entry is not a revision of the winner"
-    assert 1 <= len(ENTRY) <= 1000, f"entry over gate: {len(ENTRY)} chars"
-    assert ENTRY.strip(), "entry is blank"
-    lowered = ENTRY.lower()
-    assert not any(p in lowered for p in BANNED_PHRASES), \
-        f"entry uses stock gratitude phrasing: {ENTRY!r}"
-    import hashlib
-    import os
-    expected_sha256 = hashlib.sha256(ENTRY.encode("utf-8")).hexdigest()
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-    # Verify what landed on disk: byte-identical to the chosen text
-    # (SHA-256), inside the 1-1000 character gate. A mismatch fails loudly
-    # instead of submitting a wrong entry.
-    with open("/output/entry.txt", "rb") as f:
-        raw = f.read()
-    assert hashlib.sha256(raw).hexdigest() == expected_sha256, \
-        "entry.txt SHA-256 mismatch — write was corrupted"
-    written = raw.decode("utf-8")
-    assert written == ENTRY, "entry.txt differs from the chosen text"
-    assert 1 <= len(written) <= 1000, f"entry over gate: {len(written)} chars"
-    print(f"{ENTRY} ({len(written)} chars, sha256 {expected_sha256[:16]}…)")
+def total_marks(marks):
+    """Add one draft's five yardstick marks into a single total."""
+    if len(marks) != len(YARDSTICKS):
+        raise ValueError("a draft needs one mark per yardstick")
+    for mark in marks:
+        if not 0 <= mark <= 10:
+            raise ValueError(f"mark out of range: {mark!r}")
+    return sum(marks)
 
 
-if __name__ == "__main__":
-    main()
+def rank_shortlist(entries):
+    """Return the best draft: highest total, then the shorter text."""
+    ranked = []
+    for entry in entries:
+        text = entry["draft"]
+        if not text.strip():
+            raise ValueError("a draft is blank")
+        if not MIN_CHARS <= len(text) <= MAX_CHARS:
+            raise ValueError(f"draft outside the gate: {len(text)} chars")
+        ranked.append((total_marks(entry["marks"]), -len(text), text))
+    ranked.sort(reverse=True)
+    return ranked[0][2]
+
+
+def guard_final(text, winner):
+    """Check the polished text is a true revision of the winning draft."""
+    if text != FINAL_TEXT:
+        raise ValueError("polished text drifted from the built final")
+    if text == winner:
+        raise ValueError("polishing pass changed nothing; revise for real")
+    if "  " in text:
+        raise ValueError("polished text carries a double space")
+    if not MIN_CHARS <= len(text) <= MAX_CHARS:
+        raise ValueError(f"entry outside the gate: {len(text)} chars")
+    if not text.strip():
+        raise ValueError("entry is blank")
+    opening = winner.split(".")[0]
+    if opening not in text:
+        raise ValueError("polished text lost the winner's opening line")
+    if "stone warmed by the sun" not in text:
+        raise ValueError("polished text lost the winner's lingering image")
+    lowered = text.lower()
+    for phrase in FORBIDDEN:
+        if phrase in lowered:
+            raise ValueError(f"entry uses stock phrasing: {phrase!r}")
+
+
+def emit_entry():
+    """Pick the winner, polish-check the final text, write it out."""
+    winner = rank_shortlist(SHORTLIST)
+    guard_final(FINAL_TEXT, winner)
+    digest = hashlib.sha256(FINAL_TEXT.encode("utf-8")).hexdigest()
+    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUT_PATH.write_text(FINAL_TEXT, encoding="utf-8")
+    landed = OUT_PATH.read_bytes()
+    if hashlib.sha256(landed).hexdigest() != digest:
+        raise ValueError("entry.txt on disk does not match the final text")
+    decoded = landed.decode("utf-8")
+    if decoded != FINAL_TEXT:
+        raise ValueError("entry.txt on disk differs from the final text")
+    if not MIN_CHARS <= len(decoded) <= MAX_CHARS:
+        raise ValueError(f"entry on disk outside the gate: {len(decoded)}")
+    print(f"wrote {len(decoded)} chars to {OUT_PATH} (sha256 {digest})")
+    return 0
+
+
+if __name__ in {"__main__"}:
+    sys.exit(emit_entry())
